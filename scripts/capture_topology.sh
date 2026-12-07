@@ -2,7 +2,7 @@
 # Step 2 helper: capture hwloc/lstopo, lscpu, and numactl topology from one regular CPU compute node.
 #
 # Usage:
-#   ./scripts/capture_topology.sh [--cluster <name>] [--partition <part>] [--account <acct>] [--constraint <feat>]
+#   ./scripts/capture_topology.sh [--cluster <name>] [--partition <part>] [--account <acct>] [--qos <qos>] [--constraint <feat>]
 #
 # If already running inside a Slurm allocation (SLURM_JOB_ID is set), runs directly on the allocated node.
 # Otherwise launches a short 1-node exclusive srun step.
@@ -21,6 +21,7 @@ mkdir -p "${TOPO_DIR}"
 CLUSTER=""
 PARTITION=""
 ACCOUNT=""
+QOS=""
 CONSTRAINT=""
 
 while [[ $# -gt 0 ]]; do
@@ -35,6 +36,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --account|-A)
             ACCOUNT="$2"
+            shift 2
+            ;;
+        --qos|-q)
+            QOS="$2"
             shift 2
             ;;
         --constraint|-C)
@@ -65,9 +70,9 @@ HWLOC_OUT="${TOPO_DIR}/${CLUSTER}_hwloc.txt"
 INFO_OUT="${TOPO_DIR}/${CLUSTER}_node_info.txt"
 
 NODE_CMD='
-set -u
+set +u
 if ! command -v lstopo >/dev/null 2>&1 && ! command -v hwloc-ls >/dev/null 2>&1; then
-    for f in /etc/profile /etc/bashrc /etc/profile.d/lmod.sh /etc/profile.d/z00_lmod.sh /usr/share/lmod/lmod/init/bash; do
+    for f in /etc/profile.d/z00_lmod.sh /etc/profile.d/lmod.sh /usr/share/lmod/lmod/init/bash /etc/profile /etc/bashrc; do
         if ! type module >/dev/null 2>&1 && [[ -r "${f}" ]]; then
             source "${f}" >/dev/null 2>&1 || true
         fi
@@ -116,6 +121,9 @@ else
     fi
     if [[ -n "${ACCOUNT}" ]]; then
         SRUN_ARGS+=(--account="${ACCOUNT}")
+    fi
+    if [[ -n "${QOS}" ]]; then
+        SRUN_ARGS+=(--qos="${QOS}")
     fi
     if [[ -n "${CONSTRAINT}" ]]; then
         SRUN_ARGS+=(--constraint="${CONSTRAINT}")

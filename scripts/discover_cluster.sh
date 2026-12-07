@@ -8,7 +8,8 @@
 # Output:
 #   topology/<cluster>_discovery.txt
 
-set -u
+# Diagnostic script: continue through all sections without aborting on unset vars or non-zero checks.
+set +eu
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -64,14 +65,14 @@ section() {
         fi
         local f
         for f in \
-            /etc/profile \
-            /etc/bashrc \
             /etc/profile.d/00-modulepath.sh \
-            /etc/profile.d/lmod.sh \
             /etc/profile.d/z00_lmod.sh \
+            /etc/profile.d/lmod.sh \
             /etc/profile.d/modules.sh \
             /usr/share/lmod/lmod/init/bash \
-            /opt/apps/lmod/lmod/init/bash; do
+            /opt/apps/lmod/lmod/init/bash \
+            /etc/profile \
+            /etc/bashrc; do
             if [[ -r "${f}" ]]; then
                 # shellcheck disable=SC1090
                 source "${f}" >/dev/null 2>&1 || true
@@ -192,9 +193,15 @@ section() {
         echo "--- sinfo ---"
         sinfo -o "%20P %5a %10l %6D %6t %10c %10m %30f %G" 2>&1 || true
     fi
+    if command -v scontrol >/dev/null 2>&1; then
+        echo "--- scontrol show partition ---"
+        scontrol show partition 2>&1 || true
+    fi
     if command -v sacctmgr >/dev/null 2>&1; then
         echo "--- sacctmgr associations for ${USER} ---"
         sacctmgr -nP show assoc where user="${USER}" format=Cluster,Account,Partition,QOS,DefaultQOS 2>&1 || true
+        echo "--- sacctmgr qos ---"
+        sacctmgr -nP show qos format=Name,Priority,MaxWall,MaxJobsPU,MaxSubmitPU 2>&1 || true
     fi
 } > "${OUT_FILE}" 2>&1
 
