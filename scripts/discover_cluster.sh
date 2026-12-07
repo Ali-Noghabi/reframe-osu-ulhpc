@@ -58,15 +58,43 @@ section() {
     done
 
     section "2. Module System and env/testing/2025a"
-    if command -v module >/dev/null 2>&1 || type module >/dev/null 2>&1; then
+    init_lmod() {
+        if type module >/dev/null 2>&1; then
+            return 0
+        fi
+        local f
+        for f in \
+            /etc/profile \
+            /etc/bashrc \
+            /etc/profile.d/00-modulepath.sh \
+            /etc/profile.d/lmod.sh \
+            /etc/profile.d/z00_lmod.sh \
+            /etc/profile.d/modules.sh \
+            /usr/share/lmod/lmod/init/bash \
+            /opt/apps/lmod/lmod/init/bash; do
+            if [[ -r "${f}" ]]; then
+                # shellcheck disable=SC1090
+                source "${f}" >/dev/null 2>&1 || true
+                if type module >/dev/null 2>&1; then
+                    echo "Initialized 'module' from: ${f}"
+                    return 0
+                fi
+            fi
+        done
+        return 1
+    }
+
+    if init_lmod; then
         module --version 2>&1 || true
+        echo "--- Current MODULEPATH directories ---"
+        ls -la /opt/apps/easybuild/environment/modules 2>/dev/null || true
         echo "--- Checking env/testing ---"
         module avail env/testing 2>&1 || true
 
         # If env/testing/2025a is not directly visible, check common ULHPC module roots
         if ! module avail -t env/testing/2025a 2>&1 | grep -q 'env/testing/2025a'; then
             echo "--- env/testing/2025a not in default MODULEPATH; checking /opt/apps ---"
-            ls -d /opt/apps/* /opt/apps/resif/* /opt/apps/resif/*/* 2>/dev/null || true
+            ls -d /opt/apps/* /opt/apps/resif/* /opt/apps/resif/*/* /opt/apps/easybuild/* 2>/dev/null || true
         fi
 
         echo "--- Loading env/testing/2025a ---"
@@ -91,8 +119,12 @@ section() {
 
         echo "--- module avail hwloc ---"
         module avail hwloc 2>&1 || true
+
+        echo "--- module avail Python ---"
+        module avail Python 2>&1 || true
     else
-        echo "ERROR: 'module' command not found in this shell."
+        echo "ERROR: 'module' command not found even after sourcing profile/lmod init scripts."
+        ls -la /etc/profile.d/ /usr/share/lmod/ 2>/dev/null || true
     fi
 
     section "3. ReFrame Availability and Existing Site Configs"
@@ -113,6 +145,7 @@ section() {
     echo "--- Searching for existing ULHPC ReFrame configs ---"
     find /etc /opt/apps -maxdepth 5 -iname "*reframe*" 2>/dev/null | head -n 100 || true
     ls -la "${HOME}/.reframe" 2>/dev/null || echo "No ~/.reframe directory"
+    find "${HOME}/.reframe" -maxdepth 3 2>/dev/null || true
 
     section "4. EasyBuild and OSU EasyConfigs (eb -S OSU)"
     if type module >/dev/null 2>&1; then

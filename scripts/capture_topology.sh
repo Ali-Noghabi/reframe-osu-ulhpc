@@ -67,9 +67,11 @@ INFO_OUT="${TOPO_DIR}/${CLUSTER}_node_info.txt"
 NODE_CMD='
 set -u
 if ! command -v lstopo >/dev/null 2>&1 && ! command -v hwloc-ls >/dev/null 2>&1; then
-    if ! type module >/dev/null 2>&1 && [[ -r /etc/profile ]]; then
-        source /etc/profile >/dev/null 2>&1 || true
-    fi
+    for f in /etc/profile /etc/bashrc /etc/profile.d/lmod.sh /etc/profile.d/z00_lmod.sh /usr/share/lmod/lmod/init/bash; do
+        if ! type module >/dev/null 2>&1 && [[ -r "${f}" ]]; then
+            source "${f}" >/dev/null 2>&1 || true
+        fi
+    done
     if type module >/dev/null 2>&1; then
         module load env/testing/2025a >/dev/null 2>&1 || true
         hwmod="$(module avail -t hwloc 2>&1 | grep -i "^hwloc/" | head -n 1 || true)"
