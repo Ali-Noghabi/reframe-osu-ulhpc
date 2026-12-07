@@ -1,0 +1,30 @@
+# ReFrame runtime and build artifacts (never commit build dirs or large binaries)
+.reframe/
+stage/
+output/
+perflogs/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+
+# EasyBuild scratch / build / install directories
+easybuild_scratch/
+eb_tmp/
+*.tar.gz
+*.tgz
+*.tar.bz2
+*.tar.xz
+*.o
+*.so
+*.a
+
+# Editor / OS junk
+.DS_Store
+*.swp
+*~
+.vscode/
+.idea/
