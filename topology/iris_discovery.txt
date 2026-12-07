@@ -1,0 +1,370 @@
+ULHPC Environment Discovery Report
+Generated: 2026-12-07T11:54:16+01:00
+Cluster (detected/given): iris
+Hostname: access1.iris-cluster.uni.lux
+User: aabdollahiannoghabi
+
+================================================================================
+=== 1. OS and Relevant Path Variables
+================================================================================
+NAME="Rocky Linux"
+VERSION="8.10 (Green Obsidian)"
+ID="rocky"
+ID_LIKE="rhel centos fedora"
+VERSION_ID="8.10"
+PLATFORM_ID="platform:el8"
+PRETTY_NAME="Rocky Linux 8.10 (Green Obsidian)"
+ANSI_COLOR="0;32"
+LOGO="fedora-logo-icon"
+CPE_NAME="cpe:/o:rocky:rocky:8:GA"
+HOME_URL="https://rockylinux.org/"
+BUG_REPORT_URL="https://bugs.rockylinux.org/"
+SUPPORT_END="2029-05-31"
+ROCKY_SUPPORT_PRODUCT="Rocky-Linux-8"
+ROCKY_SUPPORT_PRODUCT_VERSION="8.10"
+REDHAT_SUPPORT_PRODUCT="Rocky Linux"
+REDHAT_SUPPORT_PRODUCT_VERSION="8.10"
+--- Safe environment path variables ---
+SCRATCH=/scratch/users/aabdollahiannoghabi/
+WORK=<unset>
+PROJECT=<unset>
+TMPDIR=<unset>
+SLURM_CONF=/etc/slurm/slurm.conf
+MODULEPATH=/opt/apps/easybuild/environment/modules:/cvmfs/software.eessi.io/init/modules
+
+================================================================================
+=== 2. Module System and env/testing/2025a
+================================================================================
+ERROR: 'module' command not found even after sourcing profile/lmod init scripts.
+--- Inspecting /etc/profile.d/ulhpc*.sh ---
+==> /etc/profile.d/ulhpc.sh <==
+# Time-stamp: <Wed 2022-05-11 00:15 svarrette>
+################################################################################
+# UL HPC custom setup for all bash profile
+
+
+# ULCluster_Directory_Structure / iris-cluster.uni.lux
+export PROJECTWORK="/work/projects/"
+export PROJECTHOME="${PROJECTWORK}"
+
+export SCRATCH="/scratch/users/$USER/" # Lustre Filesystem
+export PROJECTSCRATCH="/scratch/projects/"   # Lustre Filesystem
+
+alias cdh="cd" # essentially same as "cd $HOME"
+alias cds="cd $SCRATCH"
+
+
+# Easybuild defaults
+export EASYBUILD_PREFIX=$HOME/.local/easybuild
+export EASYBUILD_MODULES_TOOL=Lmod
+export EASYBUILD_MODULE_NAMING_SCHEME=CategorizedModuleNamingScheme
+export LOCAL_MODULES=${EASYBUILD_PREFIX}/modules/all
+
+# LMod -- disable cache
+# see https://lmod.readthedocs.io/en/latest/125_personal_spider_cache.html
+export LMOD_SHORT_TIME=86400
+
+# Module helpers
+function ml() {
+    for m in $*; do
+        echo "=> loading module $m"
+        module load $m
+    done
+    module list
+}
+alias mu="module use $LOCAL_MODULES && ml tools/EasyBuild"
+
+alias list="module list"
+alias purge="module purge"
+
+# Git alias (sorry, just too useful...)
+alias u='git pull origin'
+alias s='git status'
+
+==> /etc/profile.d/ulhpc_resif.sh <==
+# Complement to ulhpc.sh common to access servers and compute nodes
+
+# Software environment usage through module tracking
+export LMOD_PACKAGE_PATH=/etc/lmod
+
+# Architecture specifics
+case $(hostname -s) in
+    aion-*) ULHPC_CLUSTER=aion;;
+    iris-*) ULHPC_CLUSTER=iris;;
+esac
+export ULHPC_CLUSTER
+
+case $(hostname -s) in
+    # aion
+    aion-*)           NODECLASS=epyc;;
+    # iris bigmem
+    iris-18[7-9])     NODECLASS=bigmem;;
+    iris-190)         NODECLASS=bigmem;;
+    # iris gpu
+    iris-169)         NODECLASS=gpu;;
+    iris-1[7-8][0-9]) NODECLASS=gpu;;
+    iris-19[1-6])     NODECLASS=gpu;;
+    iris-197)         NODECLASS=hopper;;
+    # iris cpu
+    iris-109)         NODECLASS=regular-skylake;;
+    iris-1[1-5][0-9]) NODECLASS=regular-skylake;;
+    iris-16[0-8])     NODECLASS=regular-skylake;;
+    iris-*)           NODECLASS=regular-broadwell;;
+esac
+export NODECLASS
+
+case $NODECLASS in
+    regular-*) RESIF_ARCH=broadwell;; # Reasonable iris default for cross-cpuarch jobs works even on skylake
+    bigmem)    RESIF_ARCH=skylake;;
+    *)         RESIF_ARCH=${NODECLASS};;
+esac
+export RESIF_ARCH
+
+# Default software set
+if [ "${NODECLASS}" = "regular-skylake" ] || [ "${NODECLASS}" = "regular-broadwell" ]; then
+    # Reasonable iris default for cross-cpuarch jobs; haswell is the highest lower bound of available compatible architectures
+    export EESSI_ARCHDETECT_OPTIONS_OVERRIDE='x86_64/intel/haswell'
+fi
+
+export MODULEPATH=/opt/apps/easybuild/environment/modules:/cvmfs/software.eessi.io/init/modules
+
+if [ ! -v LMOD_SYSTEM_DEFAULT_MODULES ]; then
+    export LMOD_SYSTEM_DEFAULT_MODULES=env/release/default
+fi
+# Prevent lmod for complaining for empty string (or null variable)
+if command -v module  >/dev/null 2>&1 && [ ! -z "${LMOD_SYSTEM_DEFAULT_MODULES}" ] && [ "${USER}" != 'root' ]; then
+    module --initial_load restore
+fi
+
+================================================================================
+=== 3. ReFrame Availability and Existing Site Configs
+================================================================================
+reframe CLI not found in PATH.
+python3: /usr/bin/python3 (Python 3.6.8)
+pip3: /usr/bin/pip3
+--- Searching for existing ULHPC ReFrame configs ---
+total 34
+drwxr-xr-x.  4 aabdollahiannoghabi clusterusers  512 Oct 26 11:18 .
+drwx------. 21 aabdollahiannoghabi clusterusers 8192 Dec  7 11:16 ..
+drwxr-xr-x.  2 aabdollahiannoghabi clusterusers 8192 Oct 26 12:39 reports
+drwxr-xr-x.  4 aabdollahiannoghabi clusterusers  512 Oct 26 11:31 topology
+/home/users/aabdollahiannoghabi/.reframe
+/home/users/aabdollahiannoghabi/.reframe/topology
+/home/users/aabdollahiannoghabi/.reframe/topology/aion_node-default
+/home/users/aabdollahiannoghabi/.reframe/topology/aion_node-default/processor.json
+/home/users/aabdollahiannoghabi/.reframe/topology/generic-default
+/home/users/aabdollahiannoghabi/.reframe/topology/generic-default/processor.json
+/home/users/aabdollahiannoghabi/.reframe/reports
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-11.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-12.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-13.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-4.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-1.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-3.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-10.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-14.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-6.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-8.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-9.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-0.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-5.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-2.json
+/home/users/aabdollahiannoghabi/.reframe/reports/latest.json
+/home/users/aabdollahiannoghabi/.reframe/reports/run-report-7.json
+
+================================================================================
+=== 4. EasyBuild and OSU EasyConfigs (eb -S OSU)
+================================================================================
+
+================================================================================
+=== 5. Prebuilt OSU-Micro-Benchmarks Module Check
+================================================================================
+
+================================================================================
+=== 6. Slurm Configuration, Partitions, and User Associations
+================================================================================
+ClusterName             = iris
+DefMemPerNode           = UNLIMITED
+MaxMemPerNode           = UNLIMITED
+MpiDefault              = pmix
+SchedulerType           = sched/backfill
+SelectType              = select/cons_tres
+SelectTypeParameters    = CR_CORE_MEMORY,CR_CORE_DEFAULT_DIST_BLOCK
+--- sinfo ---
+PARTITION            AVAIL TIMELIMIT  NODES  STATE  CPUS       MEMORY     AVAIL_FEATURES                 GRES
+batch*               up    2-00:00:00 1      mix-   28         114688     broadwell,batch                (null)
+batch*               up    2-00:00:00 2      mix-   28         114688     skylake,batch                  (null)
+batch*               up    2-00:00:00 1      fail*  28         114688     skylake,batch                  (null)
+batch*               up    2-00:00:00 1      drain* 28         114688     broadwell,batch                (null)
+batch*               up    2-00:00:00 1      drain  28         114688     broadwell,batch                (null)
+batch*               up    2-00:00:00 4      mix    28         114688     broadwell,batch                (null)
+batch*               up    2-00:00:00 4      mix    28         114688     skylake,batch                  (null)
+batch*               up    2-00:00:00 45     alloc  28         114688     broadwell,batch                (null)
+batch*               up    2-00:00:00 53     alloc  28         114688     skylake,batch                  (null)
+bigmem               up    2-00:00:00 2      mix-   112        3024000    skylake,bigmem                 (null)
+bigmem               up    2-00:00:00 2      alloc  112        3024000    skylake,bigmem                 (null)
+gpu                  up    2-00:00:00 1      inval  28         756000     skylake,gpu,volta,volta16      gpu:volta:4
+gpu                  up    2-00:00:00 9      mix-   28         756000     skylake,gpu,volta,volta16      gpu:volta:4
+gpu                  up    2-00:00:00 3      mix-   28         756000     skylake,gpu,volta,volta32      gpu:volta:4
+gpu                  up    2-00:00:00 1      drain  28         756000     skylake,gpu,volta,volta16      gpu:volta:4
+gpu                  up    2-00:00:00 7      alloc  28         756000     skylake,gpu,volta,volta16      gpu:volta:4
+gpu                  up    2-00:00:00 3      alloc  28         756000     skylake,gpu,volta,volta32      gpu:volta:4
+hopper               up    2-00:00:00 1      mix-   112        2063754    saphirerapids,gpu,hopper,hoppe gpu:hopper:4
+interactive          up    2:00:00    1      inval  28         756000     skylake,gpu,volta,volta16      gpu:volta:4
+interactive          up    2:00:00    1      mix-   28         114688     broadwell,batch                (null)
+interactive          up    2:00:00    2      mix-   28         114688     skylake,batch                  (null)
+interactive          up    2:00:00    9      mix-   28         756000     skylake,gpu,volta,volta16      gpu:volta:4
+interactive          up    2:00:00    2      mix-   112        3024000    skylake,bigmem                 (null)
+interactive          up    2:00:00    3      mix-   28         756000     skylake,gpu,volta,volta32      gpu:volta:4
+interactive          up    2:00:00    1      fail*  28         114688     skylake,batch                  (null)
+interactive          up    2:00:00    1      drain* 28         114688     broadwell,batch                (null)
+interactive          up    2:00:00    1      drain  28         114688     broadwell,batch                (null)
+interactive          up    2:00:00    1      drain  28         756000     skylake,gpu,volta,volta16      gpu:volta:4
+interactive          up    2:00:00    4      mix    28         114688     broadwell,batch                (null)
+interactive          up    2:00:00    4      mix    28         114688     skylake,batch                  (null)
+interactive          up    2:00:00    45     alloc  28         114688     broadwell,batch                (null)
+interactive          up    2:00:00    53     alloc  28         114688     skylake,batch                  (null)
+interactive          up    2:00:00    7      alloc  28         756000     skylake,gpu,volta,volta16      gpu:volta:4
+interactive          up    2:00:00    2      alloc  112        3024000    skylake,bigmem                 (null)
+interactive          up    2:00:00    3      alloc  28         756000     skylake,gpu,volta,volta32      gpu:volta:4
+l40s                 up    2-00:00:00 1      mix    32         515491     emeraldrapids,gpu,l40s,l40s46  gpu:l40s:4
+l40s                 up    2-00:00:00 1      alloc  32         515491     emeraldrapids,gpu,l40s,l40s46  gpu:l40s:4
+l40s-serval          up    2-00:00:00 1      mix    32         515491     emeraldrapids,gpu,l40s,l40s46  gpu:l40s:4
+l40s-trux            up    2-00:00:00 1      alloc  32         515491     emeraldrapids,gpu,l40s,l40s46  gpu:l40s:4
+--- scontrol show partition ---
+PartitionName=batch
+   AllowGroups=clusterusers AllowAccounts=ALL AllowQos=besteffort,low,normal,high,urgent,iris-batch-long
+   AllocNodes=ALL Default=YES QoS=N/A
+   DefaultTime=02:00:00 DisableRootJobs=YES ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO
+   MaxNodes=64 MaxTime=2-00:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   Nodes=iris-[057-168]
+   PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO
+   OverTimeLimit=NONE PreemptMode=REQUEUE
+   State=UP TotalCPUs=3136 TotalNodes=112 SelectTypeParameters=NONE
+   JobDefaults=(null)
+   DefMemPerCPU=4096 MaxMemPerCPU=4096
+   TRES=cpu=3136,mem=12544G,node=112,billing=6272
+   TRESBillingWeights=CPU=1.0,Mem=0.25G,GRES/gpu=50.0
+
+PartitionName=bigmem
+   AllowGroups=clusterusers AllowAccounts=ALL AllowQos=besteffort,low,normal,high,urgent,iris-bigmem-long
+   AllocNodes=ALL Default=NO QoS=N/A
+   DefaultTime=02:00:00 DisableRootJobs=YES ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO
+   MaxNodes=2 MaxTime=2-00:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   Nodes=iris-[187-190]
+   PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO
+   OverTimeLimit=NONE PreemptMode=REQUEUE
+   State=UP TotalCPUs=448 TotalNodes=4 SelectTypeParameters=NONE
+   JobDefaults=(null)
+   DefMemPerCPU=27000 MaxMemPerCPU=27000
+   TRES=cpu=448,mem=11812.50G,node=4,billing=885
+   TRESBillingWeights=CPU=1.0,Mem=0.037G,GRES/gpu=50.0
+
+PartitionName=gpu
+   AllowGroups=clusterusers AllowAccounts=ALL AllowQos=besteffort,low,normal,high,urgent,iris-gpu-long
+   AllocNodes=ALL Default=NO QoS=N/A
+   DefaultTime=02:00:00 DisableRootJobs=YES ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO
+   MaxNodes=4 MaxTime=2-00:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   Nodes=iris-[169-186,191-196]
+   PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO
+   OverTimeLimit=NONE PreemptMode=REQUEUE
+   State=UP TotalCPUs=672 TotalNodes=24 SelectTypeParameters=NONE
+   JobDefaults=(null)
+   DefMemPerCPU=27000 MaxMemPerCPU=27000
+   TRES=cpu=672,mem=18144000M,node=24,billing=6127,gres/gpu=96,gres/gpu:volta=96
+   TRESBillingWeights=CPU=1.0,Mem=0.037G,GRES/gpu=50.0
+
+PartitionName=hopper
+   AllowGroups=clusterusers AllowAccounts=ALL AllowQos=besteffort,iris-hopper,iris-hopper-long
+   AllocNodes=ALL Default=NO QoS=N/A
+   DefaultTime=02:00:00 DisableRootJobs=YES ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO
+   MaxNodes=1 MaxTime=2-00:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   Nodes=iris-197
+   PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO
+   OverTimeLimit=NONE PreemptMode=REQUEUE
+   State=UP TotalCPUs=112 TotalNodes=1 SelectTypeParameters=NONE
+   JobDefaults=(null)
+   DefMemPerCPU=18000 MaxMemPerCPU=18000
+   TRES=cpu=112,mem=2063754M,node=1,billing=386,gres/gpu=4,gres/gpu:hopper=4
+   TRESBillingWeights=CPU=1.0,Mem=0.037G,GRES/gpu=50.0
+
+PartitionName=interactive
+   AllowGroups=clusterusers AllowAccounts=ALL AllowQos=debug
+   AllocNodes=ALL Default=NO QoS=N/A
+   DefaultTime=00:30:00 DisableRootJobs=YES ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO
+   MaxNodes=2 MaxTime=02:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   Nodes=iris-[057-196]
+   PriorityJobFactor=1 PriorityTier=100 RootOnly=NO ReqResv=NO OverSubscribe=NO
+   OverTimeLimit=NONE PreemptMode=REQUEUE
+   State=UP TotalCPUs=4256 TotalNodes=140 SelectTypeParameters=NONE
+   JobDefaults=(null)
+   DefMemPerCPU=4096 MaxMemPerNode=UNLIMITED
+   TRES=cpu=4256,mem=43085056M,node=140,billing=19574,gres/gpu=96,gres/gpu:volta=96
+   TRESBillingWeights=CPU=1.0,Mem=0.25G,GRES/gpu=50.0
+
+PartitionName=l40s
+   AllowGroups=clusterusers AllowAccounts=ALL AllowQos=besteffort,iris-snt,iris-snt-long
+   AllocNodes=ALL Default=NO QoS=N/A
+   DefaultTime=02:00:00 DisableRootJobs=YES ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO
+   MaxNodes=2 MaxTime=2-00:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   Nodes=iris-[198-199]
+   PriorityJobFactor=1 PriorityTier=1 RootOnly=NO ReqResv=NO OverSubscribe=NO
+   OverTimeLimit=NONE PreemptMode=REQUEUE
+   State=UP TotalCPUs=64 TotalNodes=2 SelectTypeParameters=NONE
+   JobDefaults=(null)
+   DefMemPerCPU=15000 MaxMemPerCPU=15000
+   TRES=cpu=64,mem=1030982M,node=2,billing=501,gres/gpu=8,gres/gpu:l40s=8
+   TRESBillingWeights=CPU=1.0,Mem=0.037G,GRES/gpu=50.0
+
+PartitionName=l40s-serval
+   AllowGroups=clusterusers AllowAccounts=ALL AllowQos=iris-snt-serval,iris-snt-serval-long
+   AllocNodes=ALL Default=NO QoS=N/A
+   DefaultTime=02:00:00 DisableRootJobs=YES ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO
+   MaxNodes=2 MaxTime=2-00:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   Nodes=iris-198
+   PriorityJobFactor=1 PriorityTier=10 RootOnly=NO ReqResv=NO OverSubscribe=NO
+   OverTimeLimit=NONE PreemptMode=REQUEUE
+   State=UP TotalCPUs=32 TotalNodes=1 SelectTypeParameters=NONE
+   JobDefaults=(null)
+   DefMemPerCPU=15000 MaxMemPerCPU=15000
+   TRES=cpu=32,mem=515491M,node=1,billing=250,gres/gpu=4,gres/gpu:l40s=4
+   TRESBillingWeights=CPU=1.0,Mem=0.037G,GRES/gpu=50.0
+
+PartitionName=l40s-trux
+   AllowGroups=clusterusers AllowAccounts=ALL AllowQos=iris-snt-trux,iris-snt-trux-long
+   AllocNodes=ALL Default=NO QoS=N/A
+   DefaultTime=02:00:00 DisableRootJobs=YES ExclusiveUser=NO ExclusiveTopo=NO GraceTime=0 Hidden=NO
+   MaxNodes=2 MaxTime=2-00:00:00 MinNodes=0 LLN=NO MaxCPUsPerNode=UNLIMITED MaxCPUsPerSocket=UNLIMITED
+   Nodes=iris-199
+   PriorityJobFactor=1 PriorityTier=10 RootOnly=NO ReqResv=NO OverSubscribe=NO
+   OverTimeLimit=NONE PreemptMode=REQUEUE
+   State=UP TotalCPUs=32 TotalNodes=1 SelectTypeParameters=NONE
+   JobDefaults=(null)
+   DefMemPerCPU=15000 MaxMemPerCPU=15000
+   TRES=cpu=32,mem=515491M,node=1,billing=250,gres/gpu=4,gres/gpu:l40s=4
+   TRESBillingWeights=CPU=1.0,Mem=0.037G,GRES/gpu=50.0
+
+--- sacctmgr associations for aabdollahiannoghabi ---
+aion|students||besteffort,debug,low,normal|low
+iris|students||besteffort,debug,low,normal|low
+--- sacctmgr qos ---
+normal|100||100|
+besteffort|1|50-00:00:00|300|
+low|10||200|
+high|200||50|
+urgent|1000||20|
+debug|150||10|
+admin|1000|||
+wide|100|02:00:00|10|
+aion-batch-long|100|14-00:00:00|8|
+iris-batch-long|100|14-00:00:00|8|
+iris-gpu-long|100|14-00:00:00|4|
+iris-bigmem-long|100|14-00:00:00|4|
+iris-hopper|100||100|
+iris-hopper-long|100|14-00:00:00|100|
+iris-snt|100||100|
+iris-snt-long|100|14-00:00:00|100|
+iris-snt-trux|100||100|
+iris-snt-trux-long|100|14-00:00:00|100|
+iris-snt-serval|100||100|
+iris-snt-serval-long|100|14-00:00:00|100|
