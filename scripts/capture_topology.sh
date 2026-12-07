@@ -99,9 +99,9 @@ else
 fi
 echo "=== HWLOC_START ==="
 if command -v lstopo >/dev/null 2>&1; then
-    lstopo --of console 2>&1 || true
+    lstopo --whole-system --of console 2>&1 || lstopo --of console 2>&1 || true
 elif command -v hwloc-ls >/dev/null 2>&1; then
-    hwloc-ls --of console 2>&1 || hwloc-ls 2>&1 || true
+    hwloc-ls --whole-system --of console 2>&1 || hwloc-ls --of console 2>&1 || hwloc-ls 2>&1 || true
 else
     echo "ERROR: Neither lstopo nor hwloc-ls found." >&2
     exit 1

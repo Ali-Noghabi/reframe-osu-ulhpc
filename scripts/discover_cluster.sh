@@ -65,6 +65,8 @@ section() {
         fi
         local f
         for f in \
+            /etc/profile.d/ulhpc.sh \
+            /etc/profile.d/ulhpc_resif.sh \
             /etc/profile.d/00-modulepath.sh \
             /etc/profile.d/z00_lmod.sh \
             /etc/profile.d/lmod.sh \
@@ -82,6 +84,17 @@ section() {
                 fi
             fi
         done
+        # Last resort: check Lmod binaries under common local prefixes (avoid slow /cvmfs scan)
+        local lmod_init
+        lmod_init="$(find /usr/share/lmod /opt/apps /opt/ohpc -maxdepth 5 -path '*/lmod/*/init/bash' 2>/dev/null | head -n 1 || true)"
+        if [[ -n "${lmod_init}" && -r "${lmod_init}" ]]; then
+            # shellcheck disable=SC1090
+            source "${lmod_init}" >/dev/null 2>&1 || true
+            if type module >/dev/null 2>&1; then
+                echo "Initialized 'module' from: ${lmod_init}"
+                return 0
+            fi
+        fi
         return 1
     }
 
@@ -125,7 +138,8 @@ section() {
         module avail Python 2>&1 || true
     else
         echo "ERROR: 'module' command not found even after sourcing profile/lmod init scripts."
-        ls -la /etc/profile.d/ /usr/share/lmod/ 2>/dev/null || true
+        echo "--- Inspecting /etc/profile.d/ulhpc*.sh ---"
+        head -n 80 /etc/profile.d/ulhpc.sh /etc/profile.d/ulhpc_resif.sh 2>/dev/null || true
     fi
 
     section "3. ReFrame Availability and Existing Site Configs"
