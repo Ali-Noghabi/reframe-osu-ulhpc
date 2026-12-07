@@ -1,0 +1,116 @@
+ULHPC Module, ReFrame, and EasyBuild Discovery Report
+Generated: 2026-12-07T12:13:18+01:00
+Hostname: access1.iris-cluster.uni.lux
+
+================================================================================
+=== 1. Module / Lmod Initialization
+================================================================================
+bash: type: module: not found
+--- Safe Lmod / EasyBuild / ReFrame env vars ---
+EASYBUILD_MODULE_NAMING_SCHEME=CategorizedModuleNamingScheme
+EASYBUILD_MODULES_TOOL=Lmod
+EASYBUILD_PREFIX=/home/users/aabdollahiannoghabi/.local/easybuild
+LMOD_PACKAGE_PATH=/etc/lmod
+LMOD_SHORT_TIME=86400
+LMOD_SYSTEM_DEFAULT_MODULES=env/release/default
+LOCAL_MODULES=/home/users/aabdollahiannoghabi/.local/easybuild/modules/all
+MODULEPATH=/opt/apps/easybuild/environment/modules:/cvmfs/software.eessi.io/init/modules
+RESIF_ARCH=
+bash: module: command not found
+
+================================================================================
+=== 2. env/testing/2025a and Available Modules
+================================================================================
+bash: module: command not found
+--- Loading env/testing/2025a ---
+bash: module: command not found
+bash: module: command not found
+--- module avail ReFrame ---
+bash: module: command not found
+bash: module: command not found
+--- module avail EasyBuild ---
+bash: module: command not found
+--- module avail foss/2025a ---
+bash: module: command not found
+--- module avail OSU-Micro-Benchmarks ---
+bash: module: command not found
+--- module avail Python ---
+bash: module: command not found
+
+================================================================================
+=== 3. ReFrame Version, Binary, and Existing Configs
+================================================================================
+No ReFrame module found under env/testing/2025a.
+--- Check user Python / pip / ~/.local ---
+Python 3.6.8
+--- Metadata from ~/.reframe/reports/latest.json (first 40 lines) ---
+{
+  "session_info": {
+    "data_version": "4.0",
+    "hostname": "aion-0104",
+    "uuid": "7443ffbc-be78-4c06-99a4-bb916d4f7036",
+    "time_start": "20261026T123855+0100",
+    "time_start_unix": 1793014735.9215865,
+    "time_end": "20261026T123921+0100",
+    "time_end_unix": 1793014761.812133,
+    "time_elapsed": 25.890546560287476,
+    "cmdline": "/opt/apps/easybuild/systems/aion/rhel810-20250803/2023b/epyc/software/ReFrame/4.7.4-GCCcore-13.2.0/bin/reframe --config-file config/aion.py --checkpath basics/hellomp/hellomp1.py --run",
+    "config_files": [
+      "<builtin>",
+      "config/aion.py"
+    ],
+    "log_files": [
+      "/home/users/aabdollahiannoghabi/practicals-files/testing_on_hpc/tutorials/logs/reframe_aion_cluster_20261026_123855.log"
+    ],
+    "prefix_output": "/mnt/aiongpfs/users/aabdollahiannoghabi/practicals-files/testing_on_hpc/tutorials/output",
+    "prefix_stage": "/mnt/aiongpfs/users/aabdollahiannoghabi/practicals-files/testing_on_hpc/tutorials/stage",
+    "user": "aabdollahiannoghabi",
+    "version": "4.7.4",
+    "workdir": "/mnt/aiongpfs/users/aabdollahiannoghabi/practicals-files/testing_on_hpc/tutorials",
+    "num_cases": 2,
+    "num_failures": 0,
+    "num_aborted": 0,
+    "num_skipped": 0
+  },
+  "runs": [
+    {
+      "num_cases": 2,
+      "num_failures": 0,
+      "num_aborted": 0,
+      "num_skipped": 0,
+      "run_index": 0,
+      "testcases": [
+        {
+          "build_jobid": null,
+          "build_stderr": "rfm_build.err",
+          "build_stdout": "rfm_build.out",
+
+================================================================================
+=== 4. EasyBuild and OSU EasyConfigs (eb -S OSU)
+================================================================================
+bash: module: command not found
+Found EasyBuild module: <none>
+bash: module: command not found
+eb path: not_found
+bash: eb: command not found
+bash: eb: command not found
+--- eb -S OSU ---
+bash: eb: command not found
+--- eb -S foss-2025a (first 30) ---
+bash: eb: command not found
+
+================================================================================
+=== 5. foss/2025a Toolchain Inspection
+================================================================================
+bash: module: command not found
+bash: module: command not found
+mpicc: not_found
+bash: mpicc: command not found
+mpirun: not_found
+bash: mpirun: command not found
+
+================================================================================
+=== 6. Prebuilt OSU-Micro-Benchmarks Module & CLI Help
+================================================================================
+bash: module: command not found
+Found OSU module: <none>
