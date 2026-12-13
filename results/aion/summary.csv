@@ -1,0 +1,9 @@
+cluster,placement,metric,unit,count,mean,min,max
+aion,cross_numa_same_socket,bandwidth,MB/s,3,13619.84,12070.34,14397.52
+aion,cross_numa_same_socket,latency,us,3,2.33,2.32,2.35
+aion,cross_socket,bandwidth,MB/s,3,9948.55,9445.19,10928.27
+aion,cross_socket,latency,us,3,3.76,3.75,3.78
+aion,inter_node,bandwidth,MB/s,3,12326.1,12325.85,12326.23
+aion,inter_node,latency,us,3,4.34,4.33,4.35
+aion,same_numa,bandwidth,MB/s,3,14951.06,14547.19,15656.0
+aion,same_numa,latency,us,3,0.57,0.57,0.58

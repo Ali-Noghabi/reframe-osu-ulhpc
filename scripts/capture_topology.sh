@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Step 2 helper: capture hwloc/lstopo, lscpu, and numactl topology from one regular CPU compute node.
+# Capture hwloc/lstopo, lscpu, and numactl topology from one regular CPU compute node.
 # Saves outputs into a distinct subfolder per cluster/partition/qos/constraint so runs never overwrite.
 #
 # Usage:
@@ -103,10 +103,7 @@ if ! command -v lstopo >/dev/null 2>&1 && ! command -v hwloc-ls >/dev/null 2>&1;
     done
     if type module >/dev/null 2>&1; then
         module load env/testing/2025a >/dev/null 2>&1 || true
-        hwmod="$(module avail -t hwloc 2>&1 | grep -i "^hwloc/" | head -n 1 || true)"
-        if [[ -n "${hwmod}" ]]; then
-            module load "${hwmod}" >/dev/null 2>&1 || true
-        fi
+        module load system/hwloc/2.11.2-GCCcore-14.2.0
     fi
 fi
 

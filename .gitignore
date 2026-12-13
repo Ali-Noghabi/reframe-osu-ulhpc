@@ -28,3 +28,12 @@ eb_tmp/
 *~
 .vscode/
 .idea/
+
+# Slurm and ReFrame run logs
+/osu-*.log
+/report/*.log
+/report/run-report-*.json
+
+# Local notes and full Slurm jobs
+/.local/
+/runs/

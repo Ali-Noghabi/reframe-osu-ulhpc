@@ -1,0 +1,7 @@
+cluster,placement,metric,unit,count,mean,min,max
+iris,cross_socket,bandwidth,MB/s,3,19623.99,19412.72,19830.77
+iris,cross_socket,latency,us,3,3.99,3.94,4.05
+iris,inter_node,bandwidth,MB/s,3,12115.46,12111.64,12119.88
+iris,inter_node,latency,us,3,4.43,4.42,4.43
+iris,same_numa,bandwidth,MB/s,3,20148.0,19903.4,20380.78
+iris,same_numa,latency,us,3,2.17,2.16,2.18
