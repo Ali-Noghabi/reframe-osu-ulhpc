@@ -41,16 +41,10 @@ import reframe as rfm
 import reframe.utility.sanity as sn
 
 
-# ---------------------------------------------------------------------------
-# 1. Topology-dependent CPU ids (IRIS).
-# ---------------------------------------------------------------------------
 CPU_SAME_NUMA = '0,1'       # logical cores 0 and 1: both on socket 0 / NUMA 0
 CPU_DIFF_SOCKET = '0,14'    # logical core 0 (socket 0) and 14 (socket 1)
 
 
-# ---------------------------------------------------------------------------
-# 2. Build test (compile only)
-# ---------------------------------------------------------------------------
 class build_osu_benchmark(rfm.CompileOnlyRegressionTest):
     """Compile-only test: builds each OSU benchmark from src/ with mpicc.
 
@@ -85,9 +79,6 @@ class build_osu_benchmark(rfm.CompileOnlyRegressionTest):
         return sn.assert_not_found(r'error', self.stderr)
 
 
-# ---------------------------------------------------------------------------
-# 3. Placements: how the two ranks are mapped / pinned by mpirun
-# ---------------------------------------------------------------------------
 def bind(cpus):
     """Pin rank 0 and rank 1 to the given comma-separated core list.
 
@@ -111,20 +102,6 @@ BENCHMARKS = {
 }
 
 
-# ---------------------------------------------------------------------------
-# 4. Reference values for IRIS (regular CPU nodes)
-#
-# Key:   (benchmark, placement)
-# Value: (reference, lower, upper)
-#        lower / upper are relative fractions, as in ReFrame:
-#          (ref, -0.1, None)  fails if value < 0.9 * ref   (bandwidth)
-#          (ref, None,  0.1)  fails if value > 1.1 * ref   (latency)
-#        None means an improvement never fails.
-#
-# Origin: mean of 5 serial runs on exclusive whole nodes;
-# Tolerance: 10 %, the run-to-run spread was below this in all cases.
-# Regenerate them after a change.
-# ---------------------------------------------------------------------------
 REFERENCES = {
     ('osu_bw', 'different_node'):        (12038.98, -0.1, None),
     ('osu_bw', 'different_socket'):      (14496.05, -0.1, None),
@@ -135,9 +112,6 @@ REFERENCES = {
 }
 
 
-# ---------------------------------------------------------------------------
-# 5. Run tests
-# ---------------------------------------------------------------------------
 class osu_base(rfm.RunOnlyRegressionTest):
     """Base class: one benchmark, one message size, one placement.
 

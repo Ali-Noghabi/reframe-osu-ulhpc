@@ -42,18 +42,11 @@ import reframe as rfm
 import reframe.utility.sanity as sn
 
 
-# ---------------------------------------------------------------------------
-# 1. Topology-dependent CPU ids (AION).
-# ---------------------------------------------------------------------------
-# Defaults are the AION values.
 CPU_SAME_NUMA = '0,1'       # two cores of the same NUMA node (NUMA 0)
 CPU_SAME_SOCKET = '0,16'    # same socket, different NUMA nodes (NUMA 0 and 1)
 CPU_DIFF_SOCKET = '0,64'    # different sockets (socket 0 and socket 1)
 
 
-# ---------------------------------------------------------------------------
-# 2. Build test (compile only)
-# ---------------------------------------------------------------------------
 class build_osu_benchmark(rfm.CompileOnlyRegressionTest):
     """Compile-only test: builds each OSU benchmark from src/ with mpicc.
 
@@ -88,9 +81,6 @@ class build_osu_benchmark(rfm.CompileOnlyRegressionTest):
         return sn.assert_not_found(r'error', self.stderr)
 
 
-# ---------------------------------------------------------------------------
-# 3. Placements: how the two ranks are mapped / pinned by mpirun
-# ---------------------------------------------------------------------------
 def bind(cpus):
     """Pin rank 0 and rank 1 to the given comma-separated core list.
 
@@ -115,20 +105,6 @@ BENCHMARKS = {
 }
 
 
-# ---------------------------------------------------------------------------
-# 4. Reference values for AION
-#
-# Key:   (benchmark, placement)
-# Value: (reference, lower, upper)
-#        lower / upper are relative fractions, as in ReFrame:
-#          (ref, -0.1, None)  fails if value < 0.9 * ref   (bandwidth)
-#          (ref, None,  0.1)  fails if value > 1.1 * ref   (latency)
-#        None means an improvement never fails.
-#
-# Origin: mean of 5 serial runs on exclusive whole nodes;
-# Tolerance: 10 %, the run-to-run spread was below this in all cases.
-# Regenerate them after a change.
-# ---------------------------------------------------------------------------
 REFERENCES = {
     ('osu_bw', 'different_node'):        (12326.03, -0.1, None),
     ('osu_bw', 'different_socket'):      (8692.73,  -0.1, None),
@@ -140,10 +116,6 @@ REFERENCES = {
     ('osu_latency', 'same_socket'):      (2.28, None, 0.1),
 }
 
-
-# ---------------------------------------------------------------------------
-# 5. Run tests
-# ---------------------------------------------------------------------------
 class osu_base(rfm.RunOnlyRegressionTest):
     """Base class: one benchmark, one message size, one placement.
 
