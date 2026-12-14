@@ -56,21 +56,21 @@ module load ReFrame
 module load toolchain/foss2023b
 ```
 
-### 3. Allocation (the most common source of wrong results)
+### 2. Allocation
 
 | Cluster | Command |
 |---|---|
-| AION | `salloc -p --interactive --qos debug -N 2 --exclusive |
-| IRIS | `salloc -p --interactive --qos debug -N 2 --exclusive |
+| AION | salloc -p --interactive --qos debug -N 2 --exclusive |
+| IRIS | salloc -p --interactive --qos debug -N 2 --exclusive |
 
-### 4. List the tests
+### 3. List the tests
 
 ```bash
 reframe -c test_AION.py -l      # 10 checks: 2 builds + 8 run tests
 reframe -c test_IRIS.py -l      #  8 checks: 2 builds + 6 run tests
 ```
 
-### 5. Testing
+### 4. Testing
 
 ```bash
 reframe -c test_AION.py -r --exec-policy=serial

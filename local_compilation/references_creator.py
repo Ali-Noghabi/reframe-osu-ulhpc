@@ -6,7 +6,7 @@ Usage (run in the folder that holds the reports):
     python3 references_creator.py                        # reads report_*.json
     python3 references_creator.py 'report_AION_*.json'   # explicit pattern
 
-Reports are written by:  reframe -c <file> -r --exec-policy=serial --report-file=report_<CLUSTER>_<N>.json
+Reports are written by:  reframe -c test_AION.py -r --exec-policy=serial --report-file=report_AION_<N>.json
 
 For every (benchmark, placement) it prints   mean, bounds   and the number of
 runs n. The bounds are one-sided because only one direction is a regression:

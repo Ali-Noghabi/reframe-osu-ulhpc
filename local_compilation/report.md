@@ -10,7 +10,7 @@ latency rises or bandwidth drops by more than 10 %. Reproduction steps are in
 [`README.md`](README.md).
 
 
-## 3. Test selection
+## 2. Test selection
 
 | Required situation | Test | AION | IRIS |
 |---|---|---|---|
@@ -29,7 +29,7 @@ latency rises or bandwidth drops by more than 10 %. Reproduction steps are in
   interference.
 * **Binary source:** locally compiled binaries from `src/`.
 
-## 4. Reference values
+## 3. Reference values
 
 Five serial runs per cluster; the run-to-run spread was below the 10 % floor
 everywhere, so all tolerances are 10 %. Only the harmful direction fails.
@@ -48,7 +48,7 @@ everywhere, so all tolerances are 10 %. Only the harmful direction fails.
 The AION values agree with the typical figures of the task (about 2.3 µs
 intra-node, 3.9 µs inter-node, about 12 000 MB/s).
 
-## 5. Interpretation
+## 4. Interpretation
 
 * **AION:** latency grows with distance (0.59, 2.28, 3.74, 3.92 µs), and
   crossing sockets costs almost as much as the network. Intra-node bandwidth
@@ -60,7 +60,7 @@ intra-node, 3.9 µs inter-node, about 12 000 MB/s).
   latency separates those two placements. Inter-node bandwidth is about the
   same as on AION.
 
-## 6. Why the values should stay stable
+## 5. Why the values should stay stable
 
 **Controlled factors:** exclusive nodes and serial execution (no interference),
 verified pinning (same data path every run), fixed message size, warm-up and
